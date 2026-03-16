@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DevForge — AI-Powered Software Development</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@1,300;1,400&family=Outfit:wght@300;400;500;600;700&family=Chakra+Petch:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #04060F;
+    --bg2: #070B18;
+    --bg3: #0C1220;
+    --mint: #00FFB2;
+    --coral: #FF4D6D;
+    --gold: #FFD166;
+    --text: #E2E8F0;
+    --muted: #64748B;
+    --border: rgba(255,255,255,0.07);
+    --glow-mint: 0 0 40px rgba(0,255,178,0.25);
+    --glow-coral: 0 0 40px rgba(255,77,109,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--mint);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(0,255,178,0.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: all 0.15s ease;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content:'';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.4;
+  }
+
+  /* GRID OVERLAY */
+  body::after {
+    content:'';
+    position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,255,178,0.025) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,255,178,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* STICKY NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 0 48px;
+    height: 72px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(4,6,15,0.7);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  nav.scrolled {
+    background: rgba(4,6,15,0.95);
+    box-shadow: 0 4px 40px rgba(0,0,0,0.6);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--mint); }
+  .nav-links {
+    display: flex; align-items: center; gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content:''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 1px; background: var(--mint);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; text-decoration: none;
+    padding: 10px 24px;
+    background: transparent;
+    border: 1px solid var(--mint);
+    color: var(--mint);
+    border-radius: 2px;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .nav-cta::before {
+    content:''; position: absolute; inset: 0;
+    background: var(--mint); transform: scaleX(0);
+    transform-origin: left; transition: transform 0.3s;
+  }
+  .nav-cta:hover { color: var(--bg); }
+  .nav-cta:hover::before { transform: scaleX(1); }
+  .nav-cta span { position: relative; z-index: 1; }
+
+  /* HERO SECTION */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: 120px 48px 80px;
+    text-align: center;
+  }
+
+  /* ANIMATED ORBS */
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); pointer-events: none;
+    animation: float-orb 8s ease-in-out infinite alternate;
+  }
+  .orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,255,178,0.12) 0%, transparent 70%);
+    top: -100px; left: -150px;
+    animation-delay: 0s;
+  }
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,77,109,0.10) 0%, transparent 70%);
+    top: 100px; right: -100px;
+    animation-delay: -3s;
+  }
+  .orb-3 {
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(255,209,102,0.08) 0%, transparent 70%);
+    bottom: 0; left: 40%;
+    animation-delay: -5s;
+  }
+  @keyframes float-orb {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(30px, 40px) scale(1.1); }
+  }
+
+  /* FLOATING CODE SNIPPETS */
+  .code-float {
+    position: absolute;
+    font-family: 'Chakra Petch', monospace;
+    font-size: 11px; font-weight: 300;
+    color: rgba(0,255,178,0.25);
+    white-space: nowrap;
+    pointer-events: none;
+    animation: code-drift linear infinite;
+  }
+  @keyframes code-drift {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-120vh) translateX(20px); opacity: 0; }
+  }
+
+  .hero-eyebrow {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 4px; text-transform: uppercase;
+    color: var(--mint);
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: fade-up 0.8s 0.2s forwards;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content:''; width: 32px; height: 1px; background: var(--mint);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 11vw, 160px);
+    line-height: 0.9;
+    letter-spacing: -2px;
+    margin-bottom: 4px;
+    opacity: 0; animation: fade-up 0.8s 0.4s forwards;
+  }
+  .hero-title .line-1 { display: block; color: var(--text); }
+  .hero-title .line-2 {
+    display: block;
+    background: linear-gradient(135deg, var(--mint) 0%, #00B4D8 50%, var(--coral) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle-italic {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: clamp(18px, 2.5vw, 28px);
+    color: var(--gold); margin: 16px 0;
+    letter-spacing: 1px;
+    opacity: 0; animation: fade-up 0.8s 0.5s forwards;
+  }
+
+  .hero-desc {
+    max-width: 580px; margin: 0 auto 48px;
+    font-size: 17px; line-height: 1.7;
+    color: var(--muted); font-weight: 300;
+    opacity: 0; animation: fade-up 0.8s 0.65s forwards;
+  }
+
+  .hero-actions {
+    display: flex; align-items: center; gap: 20px;
+    justify-content: center; flex-wrap: wrap;
+    opacity: 0; animation: fade-up 0.8s 0.8s forwards;
+  }
+
+  .btn-primary {
+    padding: 16px 40px;
+    background: var(--mint);
+    color: var(--bg);
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    border: none; border-radius: 2px;
+    cursor: pointer; text-decoration: none;
+    position: relative; overflow: hidden;
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(0,255,178,0.3);
+  }
+  .btn-primary::after {
+    content:''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.2) 100%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 50px rgba(0,255,178,0.5);
+  }
+  .btn-primary:hover::after { opacity: 1; }
+
+  .btn-ghost {
+    padding: 15px 40px;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 13px; font-weight: 500;
+    letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid var(--border);
+    border-radius: 2px; cursor: pointer;
+    text-decoration: none;
+    display: flex; align-items: center; gap: 10px;
+    transition: all 0.3s;
+  }
+  .btn-ghost:hover {
+    border-color: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.04);
+  }
+
+  .play-icon {
+    width: 18px; height: 18px;
+    border: 1px solid var(--text);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 7px;
+  }
+
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 80px;
+    justify-content: center;
+    opacity: 0; animation: fade-up 0.8s 1s forwards;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--text) 0%, var(--mint) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    margin-top: 4px;
+  }
+  .stat-divider {
+    width: 1px; height: 60px;
+    background: var(--border);
+    align-self: center;
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MARQUEE */
+  .marquee-section {
+    padding: 28px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    position: relative; z-index: 1;
+  }
+  .marquee-track {
+    display: flex; gap: 0;
+    animation: marquee 30s linear infinite;
+    width: max-content;
+  }
+  .marquee-track:hover { animation-play-state: paused; }
+  .marquee-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 40px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 12px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--muted);
+    white-space: nowrap;
+  }
+  .marquee-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%; background: var(--mint);
+    flex-shrink: 0;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 1; }
+
+  .section-label {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 4px; text-transform: uppercase;
+    color: var(--mint);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::before {
+    content:''; width: 24px; height: 1px; background: var(--mint);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 0.95; letter-spacing: 0px;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  .section-desc {
+    font-size: 16px; line-height: 1.7;
+    color: var(--muted); max-width: 500px;
+  }
+
+  /* FEATURES */
+  .features {
+    padding: 120px 48px;
+    max-width: 1280px; margin: 0 auto;
+  }
+  .features-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-end; margin-bottom: 80px;
+    flex-wrap: wrap; gap: 32px;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .feature-card {
+    background: var(--bg);
+    padding: 48px 40px;
+    position: relative; overflow: hidden;
+    transition: background 0.4s;
+    cursor: default;
+  }
+  .feature-card::before {
+    content:''; position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--mint), transparent);
+    transform: scaleX(0);
+    transition: transform 0.5s;
+  }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-card:hover { background: var(--bg3); }
+
+  .feature-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px; color: rgba(255,255,255,0.04);
+    position: absolute; top: 20px; right: 24px;
+    line-height: 1; pointer-events: none;
+    transition: color 0.4s;
+  }
+  .feature-card:hover .feature-number { color: rgba(0,255,178,0.06); }
+
+  .feature-icon {
+    width: 48px; height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; margin-bottom: 24px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .feature-card:hover .feature-icon {
+    border-color: rgba(0,255,178,0.4);
+    box-shadow: 0 0 20px rgba(0,255,178,0.1);
+  }
+  .feature-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 18px; font-weight: 600;
+    margin-bottom: 12px; color: var(--text);
+  }
+  .feature-desc {
+    font-size: 14px; line-height: 1.7;
+    color: var(--muted);
+  }
+  .feature-tag {
+    display: inline-block; margin-top: 20px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 10px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--mint);
+    padding: 4px 10px;
+    border: 1px solid rgba(0,255,178,0.2);
+    border-radius: 2px;
+  }
+
+  /* HOW IT WORKS */
+  .how-it-works {
+    padding: 120px 48px;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .hiw-inner {
+    max-width: 1280px; margin: 0 auto;
+  }
+  .hiw-header { margin-bottom: 80px; }
+  .steps {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0; position: relative;
+  }
+  .steps::before {
+    content:''; position: absolute;
+    top: 32px; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), var(--mint), var(--border), transparent);
+  }
+  .step {
+    padding: 0 24px; text-align: center;
+    position: relative;
+  }
+  .step-circle {
+    width: 64px; height: 64px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 32px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px; letter-spacing: 2px;
+    background: var(--bg2);
+    position: relative; z-index: 1;
+    transition: all 0.3s;
+  }
+  .step:hover .step-circle {
+    border-color: var(--mint);
+    color: var(--mint);
+    box-shadow: var(--glow-mint);
+  }
+  .step-title {
+    font-size: 16px; font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .step-desc {
+    font-size: 13px; color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* PRICING */
+  .pricing {
+    padding: 120px 48px;
+    max-width: 1280px; margin: 0 auto;
+  }
+  .pricing-header {
+    text-align: center; margin-bottom: 80px;
+  }
+  .pricing-header .section-label { justify-content: center; }
+  .pricing-header .section-label::before { display: none; }
+  .pricing-toggle {
+    display: inline-flex;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px;
+    margin: 32px auto 0;
+    gap: 4px;
+  }
+  .toggle-btn {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; padding: 8px 20px;
+    border: none; border-radius: 2px;
+    cursor: pointer; transition: all 0.3s;
+    background: transparent; color: var(--muted);
+  }
+  .toggle-btn.active {
+    background: var(--mint); color: var(--bg);
+    font-weight: 600;
+  }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .pricing-card {
+    background: var(--bg);
+    padding: 48px 40px;
+    position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .pricing-card.featured {
+    background: var(--bg3);
+    border-top: 2px solid var(--mint);
+  }
+  .pricing-card.featured::before {
+    content: 'MOST POPULAR';
+    position: absolute; top: 16px; right: 24px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 9px; letter-spacing: 3px;
+    color: var(--mint); font-weight: 600;
+  }
+  .plan-name {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 11px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .plan-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px; letter-spacing: -2px;
+    line-height: 1; color: var(--text);
+    margin-bottom: 4px;
+  }
+  .plan-price sup {
+    font-size: 32px; font-family: 'Outfit', sans-serif;
+    font-weight: 300; vertical-align: top;
+    margin-top: 16px; display: inline-block;
+    color: var(--muted);
+  }
+  .plan-period {
+    font-size: 13px; color: var(--muted);
+    margin-bottom: 32px;
+  }
+  .plan-desc {
+    font-size: 14px; color: var(--muted);
+    line-height: 1.6; margin-bottom: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .plan-features { list-style: none; margin-bottom: 40px; }
+  .plan-features li {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px; color: var(--text);
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .plan-features li .check {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px;
+  }
+  .check-yes { background: rgba(0,255,178,0.1); color: var(--mint); border: 1px solid rgba(0,255,178,0.2); }
+  .check-no { background: rgba(255,255,255,0.03); color: var(--muted); border: 1px solid var(--border); }
+  .plan-cta {
+    display: block; width: 100%;
+    padding: 14px 24px; text-align: center;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    text-decoration: none; border-radius: 2px;
+    transition: all 0.3s; cursor: pointer;
+    border: none;
+  }
+  .cta-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .cta-outline:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.04); }
+  .cta-filled {
+    background: var(--mint); color: var(--bg);
+    box-shadow: 0 0 30px rgba(0,255,178,0.25);
+  }
+  .cta-filled:hover { box-shadow: 0 0 50px rgba(0,255,178,0.4); transform: translateY(-1px); }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    padding: 120px 48px;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+  }
+  .testi-inner { max-width: 1280px; margin: 0 auto; }
+  .testi-header { margin-bottom: 64px; }
+  .testi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .testi-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 40px;
+    border-radius: 4px;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .testi-card:hover {
+    border-color: rgba(0,255,178,0.2);
+    transform: translateY(-4px);
+  }
+  .testi-card::before {
+    content: '"';
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 80px; line-height: 1;
+    color: var(--mint); opacity: 0.3;
+    position: absolute; top: 20px; right: 32px;
+  }
+  .testi-text {
+    font-size: 15px; line-height: 1.75;
+    color: var(--text); margin-bottom: 32px;
+    font-weight: 300;
+  }
+  .testi-author { display: flex; align-items: center; gap: 14px; }
+  .testi-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--mint), var(--coral));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px; color: var(--bg);
+    flex-shrink: 0;
+  }
+  .testi-name {
+    font-weight: 600; font-size: 14px;
+    margin-bottom: 2px;
+  }
+  .testi-role {
+    font-size: 12px; color: var(--muted);
+    font-family: 'Chakra Petch', sans-serif;
+    letter-spacing: 1px;
+  }
+  .testi-stars { color: var(--gold); font-size: 12px; margin-bottom: 20px; }
+
+  /* CTA BAND */
+  .cta-band {
+    padding: 120px 48px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .cta-band::before {
+    content:''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,255,178,0.06) 0%, transparent 70%);
+  }
+  .cta-band-inner { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; }
+  .cta-band-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 7vw, 96px);
+    line-height: 0.95; margin-bottom: 24px;
+  }
+  .cta-band-title span {
+    background: linear-gradient(135deg, var(--mint) 0%, #00B4D8 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .cta-band-desc {
+    font-size: 17px; color: var(--muted); margin-bottom: 48px;
+    line-height: 1.7;
+  }
+  .cta-band-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer {
+    padding: 64px 48px 40px;
+    border-top: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+  .footer-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 64px; margin-bottom: 64px;
+  }
+  .footer-brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px; letter-spacing: 3px;
+    color: var(--text); margin-bottom: 16px;
+  }
+  .footer-brand-name span { color: var(--mint); }
+  .footer-desc {
+    font-size: 14px; color: var(--muted);
+    line-height: 1.7; max-width: 280px; margin-bottom: 32px;
+  }
+  .social-links { display: flex; gap: 12px; }
+  .social-link {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 14px;
+    text-decoration: none; transition: all 0.3s;
+  }
+  .social-link:hover { border-color: var(--mint); color: var(--mint); }
+  .footer-col-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 11px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--text);
+    margin-bottom: 24px;
+  }
+  .footer-links { list-style: none; }
+  .footer-links li { margin-bottom: 12px; }
+  .footer-links a {
+    font-size: 14px; color: var(--muted);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--text); }
+  .footer-bottom {
+    max-width: 1280px; margin: 0 auto;
+    padding-top: 32px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .footer-legal {
+    font-size: 12px; color: var(--muted);
+    font-family: 'Chakra Petch', sans-serif; letter-spacing: 1px;
+  }
+  .footer-badge {
+    display: flex; align-items: center; gap: 8px;
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--mint); text-transform: uppercase;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+  /* SCROLL ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* RESPONSIVE */
+  @media(max-width:1024px) {
+    .features-grid, .pricing-grid { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; gap: 48px; }
+    .steps::before { display: none; }
+    .testi-grid { grid-template-columns: 1fr 1fr; }
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 48px; }
+  }
+  @media(max-width:768px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .hero, .features, .pricing, .testimonials, .cta-band { padding-left: 24px; padding-right: 24px; }
+    .hero-stats { gap: 24px; }
+    .stat-divider { display: none; }
+    .features-grid, .pricing-grid, .testi-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .features-header { flex-direction: column; align-items: flex-start; }
+    .footer-inner { grid-template-columns: 1fr; gap: 32px; }
+    .how-it-works { padding-left: 24px; padding-right: 24px; }
+    .testimonials { padding-left: 24px; padding-right: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Dev<span>Forge</span></a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">Process</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Clients</a></li>
+  </ul>
+  <a href="#pricing" class="nav-cta"><span>Start Building</span></a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Floating code -->
+  <div class="code-float" style="left:5%;animation-duration:18s;animation-delay:0s">const ai = await DevForge.init();</div>
+  <div class="code-float" style="left:15%;animation-duration:22s;animation-delay:-5s">deploy({ env: 'production' })</div>
+  <div class="code-float" style="left:70%;animation-duration:16s;animation-delay:-8s">git push origin main</div>
+  <div class="code-float" style="left:80%;animation-duration:20s;animation-delay:-2s">npm run build:optimized</div>
+  <div class="code-float" style="left:45%;animation-duration:25s;animation-delay:-12s">AI.generate({ type: 'component' })</div>
+  <div class="code-float" style="left:60%;animation-duration:19s;animation-delay:-6s">return &lt;App /&gt;</div>
+
+  <div class="hero-eyebrow">AI-Powered Development Partner</div>
+
+  <h1 class="hero-title">
+    <span class="line-1">Build Faster.</span>
+    <span class="line-2">Ship Smarter.</span>
+  </h1>
+
+  <p class="hero-subtitle-italic">Where human creativity meets artificial precision</p>
+
+  <p class="hero-desc">
+    DevForge partners with product companies to design, develop, and deploy world-class software. From MVP to enterprise scale — we co-build with your team using cutting-edge AI.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#pricing" class="btn-primary">Start Your Project</a>
+    <a href="#how" class="btn-ghost">
+      <span class="play-icon">▶</span>
+      See How It Works
+    </a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">150+</div>
+      <div class="stat-label">Products Shipped</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">98%</div>
+      <div class="stat-label">Client Retention</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">3×</div>
+      <div class="stat-label">Faster Delivery</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-num">$0</div>
+      <div class="stat-label">Setup Costs</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <div class="marquee-item"><span class="marquee-dot"></span>React & Next.js</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Node.js Backends</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Python & FastAPI</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>AI Integration</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Cloud Architecture</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>DevOps & CI/CD</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Mobile Apps</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>SaaS Products</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>UI/UX Design</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>API Development</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>React & Next.js</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Node.js Backends</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Python & FastAPI</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>AI Integration</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Cloud Architecture</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>DevOps & CI/CD</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>Mobile Apps</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>SaaS Products</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>UI/UX Design</div>
+    <div class="marquee-item"><span class="marquee-dot"></span>API Development</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features">
+    <div class="features-header">
+      <div>
+        <div class="section-label reveal">What We Deliver</div>
+        <h2 class="section-title reveal">Everything Your<br>Product Needs</h2>
+      </div>
+      <p class="section-desc reveal">
+        A full-stack AI development studio that embeds with your team. We don't just write code — we architect systems built to last.
+      </p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-number">01</div>
+        <div class="feature-icon">⚡</div>
+        <div class="feature-name">AI-Accelerated Dev</div>
+        <p class="feature-desc">Leverage the latest LLMs and code generation tools to ship features 3× faster without sacrificing quality or maintainability.</p>
+        <span class="feature-tag">Core Service</span>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-number">02</div>
+        <div class="feature-icon">🏗️</div>
+        <div class="feature-name">Scalable Architecture</div>
+        <p class="feature-desc">We design systems that grow with you — microservices, serverless, or monolith — chosen for your specific scale and constraints.</p>
+        <span class="feature-tag">Infrastructure</span>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-number">03</div>
+        <div class="feature-icon">🎨</div>
+        <div class="feature-name">Product UI/UX</div>
+        <p class="feature-desc">Design systems and interfaces that convert. We craft pixel-perfect components backed by user research and A/B data.</p>
+        <span class="feature-tag">Design</span>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-number">04</div>
+        <div class="feature-icon">🔒</div>
+        <div class="feature-name">Security-First Code</div>
+        <p class="feature-desc">Every line is reviewed with security in mind. SOC 2 readiness, OWASP compliance, and automated vulnerability scanning built in.</p>
+        <span class="feature-tag">Security</span>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-number">05</div>
+        <div class="feature-icon">🚀</div>
+        <div class="feature-name">CI/CD & DevOps</div>
+        <p class="feature-desc">Zero-downtime deployments, automated testing pipelines, and cloud-native infrastructure on AWS, GCP, or Azure.</p>
+        <span class="feature-tag">DevOps</span>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-number">06</div>
+        <div class="feature-icon">🤝</div>
+        <div class="feature-name">Embedded Co-Working</div>
+        <p class="feature-desc">We join your Slack, your sprints, your standups. We're not a vendor — we're an extension of your engineering team.</p>
+        <span class="feature-tag">Collaboration</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="how-it-works">
+  <div class="hiw-inner">
+    <div class="hiw-header">
+      <div class="section-label reveal">The Process</div>
+      <h2 class="section-title reveal">From Idea to<br>Production in Weeks</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-circle">01</div>
+        <h3 class="step-title">Discovery Call</h3>
+        <p class="step-desc">We deep-dive into your product vision, tech stack, and business goals to define a precise execution plan.</p>
+      </div>
+      <div class="step reveal reveal-delay-1">
+        <div class="step-circle">02</div>
+        <h3 class="step-title">Architecture & Design</h3>
+        <p class="step-desc">Our team creates technical blueprints, UI wireframes, and an AI-assisted development roadmap.</p>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-circle">03</div>
+        <h3 class="step-title">Sprint Development</h3>
+        <p class="step-desc">Two-week sprints with daily async updates. You see working software every single cycle.</p>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-circle">04</div>
+        <h3 class="step-title">Launch & Scale</h3>
+        <p class="step-desc">Production deployment with full monitoring, documentation, and ongoing support as you scale.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="pricing">
+    <div class="pricing-header">
+      <div class="section-label reveal">Transparent Pricing</div>
+      <h2 class="section-title reveal">Choose Your<br>Build Plan</h2>
+      <div class="pricing-toggle reveal">
+        <button class="toggle-btn active" onclick="togglePricing(this, 'monthly')">Monthly</button>
+        <button class="toggle-btn" onclick="togglePricing(this, 'annual')">Annual · Save 20%</button>
+      </div>
+    </div>
+
+    <div class="pricing-grid">
+      <!-- STARTER -->
+      <div class="pricing-card reveal">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price" data-monthly="2,499" data-annual="1,999"><sup>$</sup><span class="price-val">2,499</span></div>
+        <div class="plan-period">per month, billed monthly</div>
+        <p class="plan-desc">Perfect for startups validating their MVP or product companies needing dedicated sprint support.</p>
+        <ul class="plan-features">
+          <li><span class="check check-yes">✓</span> 1 Dedicated Developer</li>
+          <li><span class="check check-yes">✓</span> 80 Development Hours / Mo</li>
+          <li><span class="check check-yes">✓</span> React / Next.js Frontend</li>
+          <li><span class="check check-yes">✓</span> REST API Development</li>
+          <li><span class="check check-yes">✓</span> Weekly Progress Reports</li>
+          <li><span class="check check-no">—</span> AI Feature Integration</li>
+          <li><span class="check check-no">—</span> DevOps & CI/CD Setup</li>
+          <li><span class="check check-no">—</span> Dedicated Project Manager</li>
+        </ul>
+        <a href="#" class="plan-cta cta-outline">Get Started</a>
+      </div>
+
+      <!-- GROWTH (FEATURED) -->
+      <div class="pricing-card featured reveal reveal-delay-1">
+        <div class="plan-name">Growth</div>
+        <div class="plan-price" data-monthly="5,999" data-annual="4,799"><sup>$</sup><span class="price-val">5,999</span></div>
+        <div class="plan-period">per month, billed monthly</div>
+        <p class="plan-desc">Full-stack team for growing product companies ready to ship fast and scale smart.</p>
+        <ul class="plan-features">
+          <li><span class="check check-yes">✓</span> 3 Dedicated Engineers</li>
+          <li><span class="check check-yes">✓</span> 240 Development Hours / Mo</li>
+          <li><span class="check check-yes">✓</span> Full-Stack Development</li>
+          <li><span class="check check-yes">✓</span> AI/ML Feature Integration</li>
+          <li><span class="check check-yes">✓</span> DevOps & CI/CD Pipeline</li>
+          <li><span class="check check-yes">✓</span> UI/UX Design Included</li>
+          <li><span class="check check-yes">✓</span> Daily Standups</li>
+          <li><span class="check check-no">—</span> Dedicated Project Manager</li>
+        </ul>
+        <a href="#" class="plan-cta cta-filled">Start Building</a>
+      </div>
+
+      <!-- ENTERPRISE -->
+      <div class="pricing-card reveal reveal-delay-2">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price"><sup>$</sup><span class="price-val">Custom</span></div>
+        <div class="plan-period">tailored to your scale</div>
+        <p class="plan-desc">Embedded engineering org for enterprises needing long-term, high-output development partnership.</p>
+        <ul class="plan-features">
+          <li><span class="check check-yes">✓</span> Entire Dedicated Team</li>
+          <li><span class="check check-yes">✓</span> Unlimited Dev Hours</li>
+          <li><span class="check check-yes">✓</span> Multi-Product Support</li>
+          <li><span class="check check-yes">✓</span> AI Strategy Consulting</li>
+          <li><span class="check check-yes">✓</span> Dedicated Project Manager</li>
+          <li><span class="check check-yes">✓</span> SLA & Priority Support</li>
+          <li><span class="check check-yes">✓</span> NDA & IP Assignment</li>
+          <li><span class="check check-yes">✓</span> On-site Workshops</li>
+        </ul>
+        <a href="#" class="plan-cta cta-outline">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="testimonials">
+  <div class="testi-inner">
+    <div class="testi-header">
+      <div class="section-label reveal">Client Stories</div>
+      <h2 class="section-title reveal">Results That Speak</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">DevForge shipped our entire backend in 6 weeks. What our previous agency quoted 6 months for, they delivered with a better architecture and full test coverage.</p>
+        <div class="testi-author">
+          <div class="testi-avatar">AK</div>
+          <div>
+            <div class="testi-name">Arjun Kapoor</div>
+            <div class="testi-role">CTO · FinTech Startup, Mumbai</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-delay-1">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">The embedded co-working model is unlike anything I've tried. They're in our Slack every morning. It feels like hiring 3 senior engineers without the overhead.</p>
+        <div class="testi-author">
+          <div class="testi-avatar">SL</div>
+          <div>
+            <div class="testi-name">Sara Liu</div>
+            <div class="testi-role">Founder · SaaS Platform, Singapore</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-delay-2">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">Our AI-powered feature set doubled our conversion rate. DevForge understood both the product vision and the technical execution. Rare combination.</p>
+        <div class="testi-author">
+          <div class="testi-avatar">MR</div>
+          <div>
+            <div class="testi-name">Michael Reeves</div>
+            <div class="testi-role">VP Product · E-Commerce, Dubai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-band">
+  <div class="cta-band-inner">
+    <div class="section-label reveal" style="justify-content:center"><span style="width:0;display:none"></span>Ready When You Are</div>
+    <h2 class="cta-band-title reveal">
+      Let's Build<br><span>Something Great</span>
+    </h2>
+    <p class="cta-band-desc reveal">
+      Book a free 30-minute discovery call. We'll map out exactly what we'd build, how long it takes, and what it costs — no fluff, no sales pressure.
+    </p>
+    <div class="cta-band-actions reveal">
+      <a href="#pricing" class="btn-primary">Schedule Discovery Call</a>
+      <a href="mailto:hello@devforge.ai" class="btn-ghost">hello@devforge.ai</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand-name">Dev<span>Forge</span></div>
+      <p class="footer-desc">AI-powered software development studio. We partner with product companies to build, ship, and scale world-class software.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">𝕏</a>
+        <a href="#" class="social-link">in</a>
+        <a href="#" class="social-link">gh</a>
+        <a href="#" class="social-link">▶</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Services</div>
+      <ul class="footer-links">
+        <li><a href="#">Web Development</a></li>
+        <li><a href="#">Mobile Apps</a></li>
+        <li><a href="#">AI Integration</a></li>
+        <li><a href="#">UI/UX Design</a></li>
+        <li><a href="#">DevOps Setup</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Case Studies</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Legal</div>
+      <ul class="footer-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">NDA Template</a></li>
+        <li><a href="#">IP Agreement</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-legal">© 2025 DevForge. All rights reserved.</span>
+    <div class="footer-badge">
+      <span class="badge-dot"></span>
+      Currently Accepting New Clients
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    setTimeout(() => {
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 80);
+  });
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '6px';
+      cursor.style.height = '6px';
+      ring.style.width = '52px';
+      ring.style.height = '52px';
+      ring.style.borderColor = 'rgba(0,255,178,0.8)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '10px';
+      cursor.style.height = '10px';
+      ring.style.width = '36px';
+      ring.style.height = '36px';
+      ring.style.borderColor = 'rgba(0,255,178,0.5)';
+    });
+  });
+
+  // Sticky nav
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+  reveals.forEach(el => observer.observe(el));
+
+  // Pricing toggle
+  function togglePricing(btn, mode) {
+    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.pricing-card').forEach(card => {
+      const priceEl = card.querySelector('.price-val');
+      const periodEl = card.querySelector('.plan-period');
+      const val = card.querySelector('.plan-price');
+      if (!priceEl || !val.dataset.monthly) return;
+      if (mode === 'annual') {
+        priceEl.textContent = val.dataset.annual;
+        if(periodEl) periodEl.textContent = 'per month, billed annually';
+      } else {
+        priceEl.textContent = val.dataset.monthly;
+        if(periodEl) periodEl.textContent = 'per month, billed monthly';
+      }
+    });
+  }
+
+  // Animated counter
+  function animateCount(el) {
+    const text = el.textContent;
+    const num = parseFloat(text.replace(/[^0-9.]/g, ''));
+    if (isNaN(num) || num === 0) return;
+    const suffix = text.replace(/[0-9.,]/g, '');
+    let start = 0, dur = 1600;
+    const step = timestamp => {
+      if (!start) start = timestamp;
+      const p = Math.min((timestamp - start) / dur, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = (num < 10 ? (num * ease).toFixed(0) : Math.round(num * ease)).toLocaleString() + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  const statsObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        e.target.querySelectorAll('.stat-num').forEach(animateCount);
+        statsObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.hero-stats').forEach(s => statsObs.observe(s));
+</script>
+</body>
+</html>
